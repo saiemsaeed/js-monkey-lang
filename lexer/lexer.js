@@ -140,30 +140,3 @@ export class Lexer {
     return new Token(TOKENS.IDENT, identifier);
   }
 }
-
-function readCode() {
-  let code = `fn add(a, b) {
-    if (a != b) return 1;
-    return a + b;
-  }
-
-  let result = add(1, 2);
-  if (result > 0) {
-    return result;
-  } else {
-    return 0;
-  }
-`;
-  const lexer = new Lexer(code);
-  lexer.readChar();
-  let tokens = [];
-  while (lexer.currentChar !== undefined) {
-    const token = lexer.nextToken();
-    if (token) {
-      tokens.push(token);
-    }
-  }
-  console.log(tokens);
-}
-
-readCode();
