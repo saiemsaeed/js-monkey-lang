@@ -1,0 +1,15 @@
+{
+  "name": "js-monkey-lang",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "repository": "git@github.com:saiemsaeed/js-monkey-lang.git",
+  "author": " ",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  },
+  "devDependencies": {
+    "jest": "^30.0.5"
+  }
+}
