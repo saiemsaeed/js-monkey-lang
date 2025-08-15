@@ -39,8 +39,10 @@ export function lookupIdentifier(identifier) {
 }
 
 export class Token {
-  constructor(type, literal) {
+  constructor(type, literal, line, column) {
     this.type = type;
     this.literal = literal;
+    this.line = line;
+    this.column = column;
   }
 }

@@ -5,6 +5,8 @@ export class Lexer {
     this.input = input;
     this.position = 0;
     this.readPosition = 0;
+    this.line = 1;
+    this.column = 1;
     this.currentChar = this.input[this.position];
   }
 
@@ -17,69 +19,141 @@ export class Lexer {
       case "=":
         if (this.peekChar() === "=") {
           this.readChar();
-          token = new Token(TOKENS.EQUALS, "==");
+          token = new Token(TOKENS.EQUALS, "==", this.line, this.column);
           break;
         }
-        token = new Token(TOKENS.EQUALS, this.currentChar);
+        token = new Token(
+          TOKENS.EQUALS,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "+":
-        token = new Token(TOKENS.PLUS, this.currentChar);
+        token = new Token(
+          TOKENS.PLUS,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "-":
-        token = new Token(TOKENS.MINUS, this.currentChar);
+        token = new Token(
+          TOKENS.MINUS,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "!":
         if (this.peekChar() === "=") {
           this.readChar();
-          token = new Token(TOKENS.NOTEQUALS, "!=");
+          token = new Token(TOKENS.NOTEQUALS, "!=", this.line, this.column);
           break;
         }
-        token = new Token(TOKENS.BANG, this.currentChar);
+        token = new Token(
+          TOKENS.BANG,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "*":
-        token = new Token(TOKENS.ASTERISK, this.currentChar);
+        token = new Token(
+          TOKENS.ASTERISK,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "/":
-        token = new Token(TOKENS.SLASH, this.currentChar);
+        token = new Token(
+          TOKENS.SLASH,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "<":
-        token = new Token(TOKENS.LT, this.currentChar);
+        token = new Token(TOKENS.LT, this.currentChar, this.line, this.column);
         break;
       case ">":
-        token = new Token(TOKENS.GT, this.currentChar);
+        token = new Token(TOKENS.GT, this.currentChar, this.line, this.column);
         break;
       case ",":
-        token = new Token(TOKENS.COMMA, this.currentChar);
+        token = new Token(
+          TOKENS.COMMA,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case ";":
-        token = new Token(TOKENS.SEMICOLON, this.currentChar);
+        token = new Token(
+          TOKENS.SEMICOLON,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "(":
-        token = new Token(TOKENS.LPAREN, this.currentChar);
+        token = new Token(
+          TOKENS.LPAREN,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case ")":
-        token = new Token(TOKENS.RPAREN, this.currentChar);
+        token = new Token(
+          TOKENS.RPAREN,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "{":
-        token = new Token(TOKENS.LBRACE, this.currentChar);
+        token = new Token(
+          TOKENS.LBRACE,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
         break;
       case "}":
-        token = new Token(TOKENS.RBRACE, this.currentChar);
+        token = new Token(
+          TOKENS.RBRACE,
+          this.currentChar,
+          this.line,
+          this.column,
+        );
+        break;
+      case undefined:
+        token = new Token(TOKENS.EOF, "", this.line, this.column);
         break;
       default:
         if (this.isDigit(this.currentChar)) {
           const number = this.readNumber();
-          token = new Token(TOKENS.INT, number);
+          token = new Token(TOKENS.INT, number, this.line, this.column);
+          this.column = this.column + token.literal?.length;
           return token;
         } else if (this.isLetter(this.currentChar)) {
           const identifier = this.readIdentifier();
           token = this.lookUpIdentifier(identifier);
+          this.column = this.column + token.literal?.length;
           return token;
         } else {
-          token = new Token(TOKENS.ILLEGAL, this.currentChar);
+          token = new Token(
+            TOKENS.ILLEGAL,
+            this.currentChar,
+            this.line,
+            this.column,
+          );
         }
         break;
     }
+
+    this.column = this.column + token.literal?.length;
 
     this.readChar();
     return token;
@@ -113,6 +187,10 @@ export class Lexer {
       this.currentChar === "\n" ||
       this.currentChar === "\r"
     ) {
+      if (this.currentChar === "\n") {
+        this.line++;
+        this.column = 0;
+      }
       this.readChar();
     }
   }
@@ -135,8 +213,38 @@ export class Lexer {
 
   lookUpIdentifier(identifier) {
     if (KEYWORDS[identifier]) {
-      return new Token(KEYWORDS[identifier], identifier);
+      return new Token(
+        KEYWORDS[identifier],
+        identifier,
+        this.line,
+        this.column,
+      );
     }
-    return new Token(TOKENS.IDENT, identifier);
+    return new Token(TOKENS.IDENT, identifier, this.line, this.column);
   }
 }
+
+const code = `fn add(a, b) {
+    if (a != b) return 1;
+    return a + b;
+  }
+
+  let result = add(1, 2);
+  if (result > 0) {
+    return result;
+  } else {
+    return 0;
+  }`;
+
+function readCode() {
+  const lexer = new Lexer(code);
+  lexer.readChar();
+  while (true) {
+    const token = lexer.nextToken();
+    if (token.type === TOKENS.EOF || token.type === TOKENS.ILLEGAL) {
+      break;
+    }
+  }
+}
+
+readCode();
